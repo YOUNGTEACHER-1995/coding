@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>바이브코딩 영상 촬영 제어판</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        /* 좌측 상단 컨트롤러 디자인 (촬영 시 거슬리지 않게 반투명 처리) */
+        .controls {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 9999;
+            display: flex;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.4);
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .controls:hover {
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .controls button {
+            padding: 5px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 3px;
+            color: #333;
+        }
+        .controls button.active {
+            background: #007bff;
+            color: white;
+            border-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button id="btn1" class="active" onclick="changeScene(1, 'scene1_broken.html')">1번 장면</button>
+        <button id="btn2" onclick="changeScene(2, 'scene2_frontend.html')">2번 장면</button>
+        <button id="btn3" onclick="changeScene(3, 'scene3_fullstack.html')">3번 장면</button>
+    </div>
+
+    <!-- 각각의 장면을 띄워줄 iframe -->
+    <iframe id="viewer" src="scene1_broken.html"></iframe>
+
+    <script>
+        function changeScene(sceneNum, file) {
+            // iframe 주소 변경
+            document.getElementById('viewer').src = file;
+            
+            // 버튼 디자인(활성화 상태) 변경
+            document.getElementById('btn1').classList.remove('active');
+            document.getElementById('btn2').classList.remove('active');
+            document.getElementById('btn3').classList.remove('active');
+            
+            document.getElementById('btn' + sceneNum).classList.add('active');
+        }
+    </script>
+</body>
+</html>

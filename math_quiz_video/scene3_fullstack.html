@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>수학 퀴즈 게임 - 풀스택 완성</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            overflow: hidden;
+        }
+        .header {
+            text-align: center;
+            padding: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            height: calc(100vh - 200px);
+        }
+        .team {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+        .blue-team {
+            background-color: #e0f0ff;
+            border-right: 5px solid #fff;
+        }
+        .white-tiger-team {
+            background-color: #fff0f0;
+        }
+        .team-name {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .blue-team .team-name { color: #0056b3; }
+        .white-tiger-team .team-name { color: #c82333; }
+        .score {
+            font-size: 5em;
+            font-weight: bold;
+            margin-bottom: 40px;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .quiz-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            z-index: 10;
+        }
+        .question {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        .answers button {
+            font-size: 1.5em;
+            padding: 10px 30px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .blue-team .answers button { background-color: #007bff; color: white; }
+        .white-tiger-team .answers button { background-color: #dc3545; color: white; }
+        .answers button:active {
+            transform: scale(0.95);
+        }
+        
+        /* Chat Input */
+        .chat-container {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .chat-input {
+            width: 80%;
+            font-size: 1.5em;
+            padding: 15px 25px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            outline: none;
+            border-color: #28a745;
+            background-color: #f8fff9;
+            font-weight: bold;
+            color: #155724;
+        }
+
+        /* Success Message */
+        .success-toast {
+            position: absolute;
+            top: 15%;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #28a745;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+            transform: translateY(20px);
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Particles */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 5;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(80vh);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">수학 퀴즈 대항전 ✨풀스택 연동 완료✨</div>
+    
+    <div class="container">
+        <!-- Blue Team -->
+        <div class="team blue-team" id="blue-container">
+            <div class="success-toast" id="blue-toast">✅ DB 점수 저장 성공!</div>
+            <div class="team-name">청룡팀</div>
+            <div class="score" id="blue-score">0</div>
+            <div class="quiz-box">
+                <div class="question" id="blue-q">9 x 8 = ?</div>
+                <div class="answers" id="blue-ans">
+                    <button onclick="answerQuestion('blue', true)">72</button>
+                    <button onclick="answerQuestion('blue', false)">74</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- White Tiger Team -->
+        <div class="team white-tiger-team" id="white-container">
+            <div class="success-toast" id="white-toast">✅ DB 점수 저장 성공!</div>
+            <div class="team-name">백호팀</div>
+            <div class="score" id="white-score">0</div>
+            <div class="quiz-box">
+                <div class="question" id="white-q">12 x 5 = ?</div>
+                <div class="answers" id="white-ans">
+                    <button onclick="answerQuestion('white', false)">50</button>
+                    <button onclick="answerQuestion('white', true)">60</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <input type="text" class="chat-input" value="AI야, Node.js와 DB를 활용해서 두 팀의 누적 점수를 안전하게 저장해 줘!" readonly>
+    </div>
+
+    <script>
+        let blueScore = 0;
+        let whiteScore = 0;
+
+        function answerQuestion(team, isCorrect) {
+            if (!isCorrect) return; // 오답일 경우 반응 없음 (또는 X 표시 추가 가능)
+
+            // 점수 업데이트
+            if (team === 'blue') {
+                blueScore += 10;
+                let scoreEl = document.getElementById('blue-score');
+                scoreEl.innerText = blueScore;
+                popScore(scoreEl);
+                showToast('blue-toast');
+                createParticles('blue-container', '#007bff');
+                generateNextQuestion('blue');
+            } else {
+                whiteScore += 10;
+                let scoreEl = document.getElementById('white-score');
+                scoreEl.innerText = whiteScore;
+                popScore(scoreEl);
+                showToast('white-toast');
+                createParticles('white-container', '#dc3545');
+                generateNextQuestion('white');
+            }
+        }
+
+        function popScore(element) {
+            element.style.transform = 'scale(1.5)';
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        function showToast(toastId) {
+            let toast = document.getElementById(toastId);
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+            }, 1500);
+        }
+
+        // 폭죽(파티클) 효과 생성
+        function createParticles(containerId, color) {
+            const container = document.getElementById(containerId);
+            for (let i = 0; i < 25; i++) {
+                let particle = document.createElement('div');
+                particle.className = 'particle';
+                let size = Math.random() * 15 + 5;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.background = color;
+                particle.style.left = (Math.random() * 80 + 10) + '%';
+                particle.style.top = '20%';
+                
+                let duration = Math.random() * 1 + 0.5;
+                particle.style.animationDuration = duration + 's';
+                
+                container.appendChild(particle);
+                setTimeout(() => {
+                    particle.remove();
+                }, duration * 1000);
+            }
+        }
+
+        // 다음 문제 무작위 생성
+        function generateNextQuestion(team) {
+            setTimeout(() => {
+                let a = Math.floor(Math.random() * 10) + 1;
+                let b = Math.floor(Math.random() * 10) + 1;
+                let operator = Math.random() > 0.5 ? '+' : '-';
+                
+                if (operator === '-' && a < b) {
+                    let temp = a; a = b; b = temp; // 음수 방지
+                }
+                
+                let ans = operator === '+' ? a + b : a - b;
+                let fakeAns = ans + Math.floor(Math.random() * 5) + 1;
+                
+                document.getElementById(`${team}-q`).innerText = `${a} ${operator} ${b} = ?`;
+                
+                let btnHtml = '';
+                // 정답 위치 랜덤
+                if (Math.random() > 0.5) {
+                    btnHtml = `<button onclick="answerQuestion('${team}', true)">${ans}</button>
+                               <button onclick="answerQuestion('${team}', false)">${fakeAns}</button>`;
+                } else {
+                    btnHtml = `<button onclick="answerQuestion('${team}', false)">${fakeAns}</button>
+                               <button onclick="answerQuestion('${team}', true)">${ans}</button>`;
+                }
+                document.getElementById(`${team}-ans`).innerHTML = btnHtml;
+            }, 500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>수학 퀴즈 게임 - 프론트엔드</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            transition: background-color 0.3s;
+            overflow: hidden;
+        }
+        .header {
+            text-align: center;
+            padding: 20px;
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            height: calc(100vh - 200px);
+        }
+        .team {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .blue-team {
+            background-color: #e0f0ff;
+            border-right: 5px solid #fff;
+        }
+        .white-tiger-team {
+            background-color: #fff0f0;
+        }
+        .team-name {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .blue-team .team-name { color: #0056b3; }
+        .white-tiger-team .team-name { color: #c82333; }
+        .score {
+            font-size: 5em;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+        .quiz-box {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .question {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        .answers button {
+            font-size: 1.5em;
+            padding: 10px 30px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .blue-team .answers button { background-color: #007bff; color: white; }
+        .white-tiger-team .answers button { background-color: #dc3545; color: white; }
+        .answers button:active {
+            transform: scale(0.95);
+        }
+        
+        /* Chat Input */
+        .chat-container {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .chat-input {
+            width: 80%;
+            font-size: 1.5em;
+            padding: 15px 25px;
+            border: 2px solid #ddd;
+            border-radius: 30px;
+            outline: none;
+            font-weight: bold;
+        }
+        
+        /* Error State */
+        .error-siren {
+            animation: siren 0.5s infinite alternate;
+        }
+        @keyframes siren {
+            0% { background-color: #f4f4f9; }
+            100% { background-color: #ffcccc; }
+        }
+        .error-popup {
+            display: none;
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #dc3545;
+            color: white;
+            padding: 40px 60px;
+            font-size: 3em;
+            font-weight: bold;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(220,53,69,0.5);
+            z-index: 1000;
+            text-align: center;
+        }
+        .error-popup span {
+            display: block;
+            font-size: 0.5em;
+            margin-top: 10px;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">수학 퀴즈 대항전</div>
+    
+    <div class="container">
+        <!-- Blue Team -->
+        <div class="team blue-team">
+            <div class="team-name">청룡팀</div>
+            <div class="score" id="blue-score">0</div>
+            <div class="quiz-box">
+                <div class="question">8 + 6 = ?</div>
+                <div class="answers">
+                    <button onclick="answerQuestion('blue', false)">12</button>
+                    <button onclick="answerQuestion('blue', true)">14</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- White Tiger Team -->
+        <div class="team white-tiger-team">
+            <div class="team-name">백호팀</div>
+            <div class="score" id="white-score">0</div>
+            <div class="quiz-box">
+                <div class="question">15 - 7 = ?</div>
+                <div class="answers">
+                    <button onclick="answerQuestion('white', true)">8</button>
+                    <button onclick="answerQuestion('white', false)">9</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="error-popup" id="error-popup">
+        ⚠️ 404 Error ⚠️
+        <span>점수 저장 실패 (백엔드 서버 없음)</span>
+    </div>
+
+    <div class="chat-container">
+        <input type="text" class="chat-input" value="AI야, HTML로 누리집 뼈대를 잡고, CSS로 화면을 반으로 나누고 자스로 채점해줘." readonly>
+    </div>
+
+    <script>
+        let blueScore = 0;
+        let whiteScore = 0;
+
+        function answerQuestion(team, isCorrect) {
+            if (!isCorrect) return;
+
+            if (team === 'blue') {
+                blueScore += 10;
+                document.getElementById('blue-score').innerText = blueScore;
+            } else {
+                whiteScore += 10;
+                document.getElementById('white-score').innerText = whiteScore;
+            }
+
+            // 백엔드 통신 실패 (404 Error) 시뮬레이션
+            setTimeout(() => {
+                triggerError();
+            }, 1200);
+        }
+
+        function triggerError() {
+            document.body.classList.add('error-siren');
+            document.getElementById('error-popup').style.display = 'block';
+            
+            // 점수 초기화 연출
+            setTimeout(() => {
+                blueScore = 0;
+                whiteScore = 0;
+                document.getElementById('blue-score').innerText = blueScore;
+                document.getElementById('white-score').innerText = whiteScore;
+            }, 500);
+
+            // 4초 뒤 에러 표시 제거
+            setTimeout(() => {
+                document.body.classList.remove('error-siren');
+                document.getElementById('error-popup').style.display = 'none';
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
